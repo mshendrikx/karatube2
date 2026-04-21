@@ -228,7 +228,7 @@ def musics():
 
     user_sel = []
     user_sel.append(current_user)
-    user_list = User.query.filter_by(roomid=current_user.roomid)
+    user_list = User.query.filter_by(roomid=current_user.roomid).order_by("name")
     for user in user_list:
         if user.id != current_user.id:
             user_sel.append(user)
