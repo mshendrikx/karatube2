@@ -88,10 +88,21 @@ def signup_post():
         flash(_("Enter valid E-mail"))
         flash("alert-danger")
         return redirect(url_for("auth.signup"))
+    
+    user = User.query.filter_by(
+        email=email
+    ).first()  # if this returns a user, then the email already exists in database    
 
+    if (
+        user
+    ):  # if a user is found, we want to redirect back to signup page so user can try again
+        flash(_("Email already registred"))
+        flash("alert-danger")
+        return redirect(url_for("auth.signup"))
+    
     user = User.query.filter_by(
         mobile=mobile
-    ).first()  # if this returns a user, then the email already exists in database
+    ).first()  # if this returns a user, then the mobile already exists in database
 
     if (
         user
