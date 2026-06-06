@@ -727,8 +727,9 @@ def configuration():
 
     config = Config.query.filter_by(id="CONFIG").first()
 
-    users = User.query.all().order_by(User.name)
-
+    #users = User.query.all()
+    users = sorted(User.query.all(), key=lambda x: x.name)
+    
     rooms = Room.query.all()
 
     return render_template(
