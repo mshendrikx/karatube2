@@ -30,10 +30,11 @@ THUMBS_DIR = "/static/thumbs/"
 TOKEN_DIR = "/token/"
 
 musicbrainzngs.set_useragent(
-    "python-musicbrainzngs-example",
-    "0.1",
-    "https://github.com/alastair/python-musicbrainzngs/",
+    "KaraTube",
+    "1.0",
+    "https://github.com/mshendrikx/karatube2",
 )
+musicbrainzngs.set_rate_limit(limit_or_interval=1.0, new_requests=1)
 
 
 class PlayerData:
@@ -271,36 +272,89 @@ def deezer_search(search_arg):
     return tracks
 
 
-def musicbrainz_search(search_arg):
+def itunes_search(search_arg):
+    tracks = []
+    seen = set()
 
     try:
-        index = search_arg.index("-")
-        artist_query = search_arg[:index]
-        song_query = search_arg[index + 1 :]
+        response = requests.get(
+            "https://itunes.apple.com/search",
+            params={
+                "term": search_arg,
+ #               "country": "br",
+                "media": "music",
+                "entity": "song",
+                "limit": 100,
+            },
+            timeout=10,
+        )
+        if response.status_code != 200:
+            return response.status_code
 
-    except:
-        artist_query = None
-        song_query = None
+        for result in response.json().get("results", []):
+            artist = result.get("artistName", "").strip().title()
+            title = result.get("trackName", "").strip().title()
+            if not artist or not title:
+                continue
+
+            key = (artist.casefold(), title.casefold())
+            if key in seen:
+                continue
+            seen.add(key)
+
+            music_data = MusicData()
+            music_data.id = len(tracks)
+            music_data.song = title
+            music_data.artist = artist
+            tracks.append(music_data)
+    except Exception:
+        return None
+
+    return tracks
+
+
+def musicbrainz_search(search_arg):
+    search_arg = (search_arg or "").strip()
+    if not search_arg:
+        return []
+
+    # The UI commonly sends "artist - title". Split only on the spaced
+    # separator so hyphens inside names/titles (e.g. "AC-DC") are preserved.
+    artist_query = song_query = None
+    if " - " in search_arg:
+        artist_query, song_query = (part.strip() for part in search_arg.split(" - ", 1))
+        artist_query = artist_query or None
+        song_query = song_query or None
 
     tracks = []
     artists = {}
 
     try:
-        if artist_query != None and song_query != None:
-            result = musicbrainzngs.search_recordings(
-                query=search_arg, artist=artist_query, recording=song_query, limit=100
-            )
+        # MusicBrainz recording searches accept fielded artist and recording
+        # terms. With a single value, leave it as the general query so it can
+        # match either the artist or the recording title.
+        search_options = {"limit": 100}
+        if artist_query and song_query:
+            search_options.update(artist=artist_query, recording=song_query)
+        elif artist_query:
+            search_options["artist"] = artist_query
+        elif song_query:
+            search_options["recording"] = song_query
         else:
-            result = musicbrainzngs.search_recordings(query=search_arg, limit=100)
+            search_options["query"] = search_arg
+
+        result = musicbrainzngs.search_recordings(**search_options)
 
         for record in result["recording-list"]:
-            score = int(record["ext:score"])
+            score = int(record.get("ext:score", 0))
             if score < 50:
-                break
-            artist = record["artist-credit-phrase"].title()
+                continue
+            artist = record.get("artist-credit-phrase", "").title()
+            title = record.get("title", "").title()
+            if not artist or not title:
+                continue
             if not artist in artists:
                 artists[artist] = []
-            title = record["title"].title()
             if not title in artists[artist]:
                 artists[artist].append(title)
 
@@ -308,7 +362,7 @@ def musicbrainz_search(search_arg):
         for artist in artists:
             for song in artists[artist]:
                 music_data = MusicData()
-                music_data = count_id
+                music_data.id = count_id
                 music_data.song = song
                 music_data.artist = artist
                 tracks.append(music_data)

@@ -299,8 +299,8 @@ msgid "Artist"
 msgstr "Artista"
 
 #: project/templates/base.html:5
-msgid "Flask App"
-msgstr "App Flask"
+msgid "KaraTube"
+msgstr "KaraTube"
 
 #: project/templates/base.html:35 project/templates/login.html:53
 msgid "Login"

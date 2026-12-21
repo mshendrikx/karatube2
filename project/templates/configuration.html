@@ -7,19 +7,10 @@
         <div class="input-group">
             <label for="song_library">{{ _('Song Library:') }}&nbsp;&nbsp;</label>
             <select name="song_library" id="song_library">
-                {% if config.library == "0" %}
-                <option value="0" selected>MusicBrainz</option>
-                <option value="1">Last.fm</option>
-                <option value="2">Deezer</option>
-                {% elif config.library == "1" %}
-                <option value="0">MusicBrainz</option>
-                <option value="1" selected>Last.fm</option>
-                <option value="2">Deezer</option>
-                {% else %}
-                <option value="0">MusicBrainz</option>
-                <option value="1">Last.fm</option>
-                <option value="2" selected>Deezer</option>
-                {% endif %}
+                <option value="0" {% if config.library == "0" %}selected{% endif %}>MusicBrainz</option>
+                <option value="1" {% if config.library == "1" %}selected{% endif %}>Last.fm</option>
+                <option value="2" {% if config.library == "2" %}selected{% endif %}>Deezer</option>
+                <option value="3" {% if config.library == "3" %}selected{% endif %}>iTunes</option>
             </select>
         </div>
         <br>
