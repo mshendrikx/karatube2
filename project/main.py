@@ -32,6 +32,7 @@ from . import scheduler
 
 from .karatube import (
     lastfm_search,
+    deezer_search,
     youtube_search,
     video_delete,
     queue_add,
@@ -249,6 +250,8 @@ def musics_post():
     config = Config.query.first()
     if config.library == "1":
         musics = lastfm_search(search_string, lastfm_pass=config.lastfm)
+    elif config.library == "2":
+        musics = deezer_search(search_string)
     else:
         musics = musicbrainz_search(search_string)
 

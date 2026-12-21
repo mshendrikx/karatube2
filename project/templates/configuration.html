@@ -10,9 +10,15 @@
                 {% if config.library == "0" %}
                 <option value="0" selected>MusicBrainz</option>
                 <option value="1">Last.fm</option>
-                {% else %}
+                <option value="2">Deezer</option>
+                {% elif config.library == "1" %}
                 <option value="0">MusicBrainz</option>
                 <option value="1" selected>Last.fm</option>
+                <option value="2">Deezer</option>
+                {% else %}
+                <option value="0">MusicBrainz</option>
+                <option value="1">Last.fm</option>
+                <option value="2" selected>Deezer</option>
                 {% endif %}
             </select>
         </div>

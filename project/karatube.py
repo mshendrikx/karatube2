@@ -238,6 +238,39 @@ def lastfm_search(search_arg, lastfm_pass):
     return tracks
 
 
+def deezer_search(search_arg):
+    tracks = []
+    artists = {}
+
+    try:
+        response = requests.get(
+            "https://api.deezer.com/search", params={"q": search_arg}, timeout=10
+        )
+        if response.status_code != 200:
+            return response.status_code
+
+        for result in response.json().get("data", []):
+            artist = result.get("artist", {}).get("name", "").title()
+            title = result.get("title", "").title()
+            if not artist or not title:
+                continue
+            artists.setdefault(artist, [])
+            if title not in artists[artist]:
+                artists[artist].append(title)
+
+        for artist, songs in artists.items():
+            for song in songs:
+                music_data = MusicData()
+                music_data.id = len(tracks)
+                music_data.song = song
+                music_data.artist = artist
+                tracks.append(music_data)
+    except Exception:
+        return None
+
+    return tracks
+
+
 def musicbrainz_search(search_arg):
 
     try:
