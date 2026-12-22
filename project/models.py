@@ -46,6 +46,11 @@ class Song(db.Model):
         default=db.func.current_timestamp(),
         onupdate=db.func.current_timestamp(),
     )
+    status = db.Column(db.String(20), default="pending", nullable=False)
+    attempts = db.Column(db.Integer, default=0, nullable=False)
+    next_attempt_at = db.Column(db.DateTime)
+    claimed_at = db.Column(db.DateTime)
+    last_error = db.Column(db.Text)
 
 class Room(db.Model):
     roomid = db.Column(db.String(100), primary_key=True)
