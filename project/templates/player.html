@@ -20,6 +20,14 @@
     function refreshPage() {
       location.reload();
     }
+
+    function toggleVideoFullscreen() {
+      if (document.fullscreenElement) {
+        document.exitFullscreen();
+      } else {
+        document.documentElement.requestFullscreen();
+      }
+    }
     
     async function getLatestInfo() {
       $.ajax({
@@ -157,6 +165,7 @@
       <source src="" type="video/mp4">
     </video>
   </div>
+  <button type="button" class="fullscreen-button" onclick="toggleVideoFullscreen()" aria-label="Toggle fullscreen">[ FS ]</button>
   <div id="overlay-now">
     <div class="input-group">
       <p class="text-warning">{{ _('Now:') }}</p>&nbsp;&nbsp;
