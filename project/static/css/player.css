@@ -22,7 +22,12 @@ body {
   position: fixed;
   z-index: 10;
   bottom: 12px;
-  left: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 180ms ease, visibility 180ms ease;
   padding: 6px 10px;
   border: 0;
   border-radius: 4px;
@@ -31,6 +36,12 @@ body {
   font-size: 24px;
   line-height: 1;
   cursor: pointer;
+}
+
+.fullscreen-button.is-visible {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
 }
 
 video {

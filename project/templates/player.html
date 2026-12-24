@@ -28,6 +28,16 @@
         document.documentElement.requestFullscreen();
       }
     }
+
+    let fullscreenButtonTimeout;
+    function showFullscreenButton() {
+      const button = document.querySelector(".fullscreen-button");
+      button.classList.add("is-visible");
+      clearTimeout(fullscreenButtonTimeout);
+      fullscreenButtonTimeout = setTimeout(() => {
+        button.classList.remove("is-visible");
+      }, 3000);
+    }
     
     async function getLatestInfo() {
       $.ajax({
@@ -160,12 +170,12 @@
   <div id="overlay-music">{{ _('Singing:') }}</div>
   <div id="overlay-song"></div>
   <div id="overlay-artist"></div>
-  <div class="video-container">
+  <div class="video-container" onpointerdown="showFullscreenButton()">
     <video id="video" poster="{{ url_for('static', filename='images/karatube_background1.jpg') }}" autoplay>
       <source src="" type="video/mp4">
     </video>
   </div>
-  <button type="button" class="fullscreen-button" onclick="toggleVideoFullscreen()" aria-label="Toggle fullscreen">[ FS ]</button>
+  <button type="button" class="fullscreen-button" onclick="showFullscreenButton(); toggleVideoFullscreen()" aria-label="Toggle fullscreen">[ FS ]</button>
   <div id="overlay-now">
     <div class="input-group">
       <p class="text-warning">{{ _('Now:') }}</p>&nbsp;&nbsp;
