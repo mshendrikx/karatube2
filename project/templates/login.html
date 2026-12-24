@@ -76,13 +76,7 @@
       "https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/17.0.19/js/utils.js",
     preferredCountries: ["br", "us"],
     separateDialCode: true,
-    initialCountry: "auto",
-    geoIpLookup: function (callback) {
-      fetch("https://ipapi.co/json/")
-        .then((res) => res.json())
-        .then((data) => callback(data.country_code))
-        .catch(() => callback("us"));
-    },
+    initialCountry: "br",
     customPlaceholder: function (
       selectedCountryPlaceholder,
       selectedCountryData
